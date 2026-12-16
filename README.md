@@ -11,6 +11,7 @@ Adaptive learning for neurodivergent minds: short sessions, clear feedback, and 
 | [MLOps](./MLOps/) | MLOps practice, questions grouped by materia |
 | [Flashcards](./Flashcards/) | FSRS-6 spaced-repetition decks (`Flashcards/decks/`) |
 | [Labs](./Labs/) | Interactive lessons (idea → figure → maths → code → real work → check-yourself). Tracks mirror the study-buddy notebooks; figures run on `shared/figures.js` |
+| [Forward](./Forward/) | McKinsey Forward practice: 75 questions across the five courses plus the full 205-lesson study guide with transcripts |
 
 `shared/` holds the engine (`engine.js`, `engine.css`) the exam modules reuse; `Flashcards/fsrs.js` is the scheduling engine covered by the test suite.
 
