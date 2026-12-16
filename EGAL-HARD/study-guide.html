@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EGAL Hardcore · Guía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f0f;
+      --surface: #1a1d1d;
+      --accent: #ff6b9d;
+      --accent-2: #C4B5E3;
+      --text: #e1e3e2;
+      --muted: #9a9ca0;
+      --border: rgba(42, 45, 45, 0.5);
+      --radius: 1rem;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 107, 157, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(196, 181, 227, 0.06) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .back:hover { color: var(--accent); }
+    h1 { font-family: 'Outfit', sans-serif; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; margin-bottom: 0.4rem; }
+    .sub { color: var(--muted); margin-bottom: 2rem; max-width: 62ch; }
+    .pill { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem 0.6rem; margin-right: 0.4rem; }
+    h2 { font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--accent-2); margin: 2rem 0 0.7rem; }
+    p { margin-bottom: 0.8rem; }
+    ul { list-style: none; margin-bottom: 1rem; }
+    li { padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+    li:last-child { border-bottom: none; }
+    a { color: var(--text); text-decoration: none; border-bottom: 1px solid rgba(255,107,157,0.35); }
+    a:hover { color: var(--accent); }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin: 1rem 0 1.4rem; }
+    .box strong { color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1.2rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./index.html">← Volver al módulo</a>
+  <h1>EGAL Hardcore</h1>
+  <p class="sub">60 reactivos de escenario largo, cálculo y distractores cercanos. No es un examen más difícil por trampa: es más difícil porque exige aplicar, no reconocer.</p>
+  <span class="pill">60 reactivos</span>
+  <span class="pill">90 min</span>
+  <span class="pill">80% para aprobar</span>
+  <span class="pill">sin tips en el examen</span>
+
+  <div class="box">
+    <strong>Regla.</strong> Si fallas, no busques la respuesta: escribe la regla que te faltó y vuelve a la pregunta en 48 horas. El repaso de errores del módulo guarda la pregunta, la respuesta correcta y la explicación.
+  </div>
+
+  <h2>Cómo se usa</h2>
+  <ul>
+    <li>Primero termina el módulo normal con 70% o más. Hardcore sin base solo mide frustración.</li>
+    <li>Haz bloques de 12 a 15 reactivos, no de 60, salvo el simulacro.</li>
+    <li>Marca el reloj: 1.5 minutos por reactivo. Si te quedas más de 2.5, adivina y sigue.</li>
+    <li>Al terminar, abre <strong>Ver repaso de errores</strong> y convierte cada fallo en una tarjeta de Anki.</li>
+  </ul>
+
+  <h2>Qué cambia contra el módulo normal</h2>
+  <table>
+    <thead><tr><th>Dimensión</th><th>Normal</th><th>Hardcore</th></tr></thead>
+    <tbody>
+      <tr><td>Reactivos</td><td>120</td><td>60</td></tr>
+      <tr><td>Tiempo</td><td>144 min</td><td>90 min</td></tr>
+      <tr><td>Meta</td><td>70%</td><td>80%</td></tr>
+      <tr><td>Estilo</td><td>Definición y aplicación directa</td><td>Escenario, cálculo y excepción</td></tr>
+      <tr><td>Distractores</td><td>Uno claramente falso</td><td>Dos plausibles, uno correcto por criterio</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Las cinco trampas más caras</h2>
+  <ul>
+    <li><strong>Calcular sin leer la pregunta:</strong> payback desde el inicio incluye el retraso; PERT no es el promedio simple.</li>
+    <li><strong>Confundir RPO con RTO:</strong> RPO son datos que puedo perder; RTO es tiempo que puedo estar caído.</li>
+    <li><strong>Elegir la respuesta más restrictiva:</strong> en conflictos de requerimientos decide el patrocinador con impacto, no el área más conservadora.</li>
+    <li><strong>Confundir 1NF con 3NF:</strong> atómico primero, dependencia total después, transitiva al final.</li>
+    <li><strong>Leer el texto literario como noticia:</strong> el cierre suele ser metáfora, no hecho.</li>
+  </ul>
+
+  <h2>Plan de 4 semanas</h2>
+  <ul>
+    <li><strong>Semana 1:</strong> bloques de 12 de negocio y proyectos. Repaso de errores al final de cada bloque.</li>
+    <li><strong>Semana 2:</strong> bloques de 12 de sistemas y función. Cálculo de ruta crítica, PERT, ALE y RPO/RTO.</li>
+    <li><strong>Semana 3:</strong> lenguaje hardcore y simulacro de 60 en 90 minutos.</li>
+    <li><strong>Semana 4:</strong> solo errores pendientes y un segundo simulacro. Si no llegas a 80%, no agendes el examen todavía.</li>
+  </ul>
+
+  <h2>Enlaces</h2>
+  <ul>
+    <li><a href="../EGAL-INFO/study-guide.html">Guía completa de 12 semanas (módulo normal)</a></li>
+    <li><a href="https://ceneval.edu.mx/wp-content/uploads/2023/02/GUIA-EGAL-INFO.pdf">Guía oficial EGAL-INFO</a></li>
+  </ul>
+
+  <a class="back" href="./index.html">← Volver al módulo</a>
+</div>
+</body>
+</html>

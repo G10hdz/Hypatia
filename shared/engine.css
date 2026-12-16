@@ -650,6 +650,9 @@
     }
 
     .quiz-card h2 {
+      display: block;
+      text-transform: none;
+      letter-spacing: normal;
       font-size: clamp(1.12rem, 3.1vw, 1.36rem);
       margin-bottom: 12px;
     }
@@ -1794,4 +1797,324 @@
         right: 12px;
         top: 12px;
       }
+    }
+
+    .question-context {
+      display: block;
+      white-space: pre-line;
+      font-size: 0.82em;
+      line-height: 1.55;
+      font-weight: 400;
+      color: var(--muted);
+      background: rgba(31, 34, 34, 0.55);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .errors-review-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(196, 181, 227, 0.35);
+      background: rgba(196, 181, 227, 0.08);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .errors-review-btn:hover {
+      border-color: var(--accent);
+      background: rgba(196, 181, 227, 0.14);
+    }
+
+    .errors-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(6, 7, 9, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .errors-modal[hidden] {
+      display: none;
+    }
+
+    .errors-dialog {
+      width: min(780px, 100%);
+      max-height: 86vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .errors-dialog header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .errors-dialog h3 {
+      flex: 1;
+      font-family: "Outfit", sans-serif;
+      font-size: 1.25rem;
+    }
+
+    .errors-close,
+    .errors-clear {
+      flex: 0 0 auto;
+      width: auto;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 0.6rem;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .errors-close:hover,
+    .errors-clear:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .errors-anki {
+      flex: 0 0 auto;
+      width: auto;
+      background: rgba(152, 255, 152, 0.08);
+      border: 1px solid rgba(152, 255, 152, 0.35);
+      color: var(--accent-3);
+      border-radius: 0.6rem;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .errors-anki:hover {
+      border-color: var(--accent-3);
+      background: rgba(152, 255, 152, 0.14);
+    }
+
+    .errors-anki:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .errors-summary {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .errors-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .error-item {
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      background: rgba(31, 34, 34, 0.45);
+      padding: 10px 12px;
+    }
+
+    .error-item summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .error-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .error-area {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-top: 2px;
+    }
+
+    .error-question {
+      flex: 1;
+      font-size: 0.92rem;
+    }
+
+    .error-count {
+      flex: 0 0 auto;
+      color: var(--danger);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .error-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .error-body p {
+      margin-bottom: 8px;
+    }
+
+    .error-body strong {
+      color: var(--text);
+    }
+
+    .error-tip {
+      color: var(--accent-3);
+    }
+
+    .errors-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .errors-actions .btn-primary {
+      flex: 0 0 auto;
+      width: auto;
+      background: var(--accent);
+      color: #14161a;
+      border: none;
+      border-radius: 0.7rem;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .errors-actions .btn-primary:disabled,
+    .errors-actions .errors-clear:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .strict-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .strict-toggle input {
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: rgba(196, 181, 227, 0.12);
+    }
+
+    .strict-review-section {
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .strict-review-section h3 {
+      font-family: "Outfit", sans-serif;
+      margin-bottom: 6px;
+    }
+
+    .strict-review-summary {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .strict-review-item {
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: rgba(31, 34, 34, 0.45);
+    }
+
+    .strict-review-item summary {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .strict-review-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .strict-review-status {
+      flex: 0 0 auto;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-top: 2px;
+    }
+
+    .is-correct .strict-review-status {
+      color: var(--success);
+    }
+
+    .is-wrong .strict-review-status {
+      color: var(--danger);
+    }
+
+    .strict-review-question {
+      flex: 1;
+      font-size: 0.92rem;
+    }
+
+    .strict-review-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .strict-review-body p {
+      margin-bottom: 8px;
+    }
+
+    .strict-review-body strong {
+      color: var(--text);
+    }
+
+    .strict-review-tip {
+      color: var(--accent-3);
+    }
+
+    .strict-review-context {
+      background: rgba(31, 34, 34, 0.6);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
     }

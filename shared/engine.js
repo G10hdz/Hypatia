@@ -141,6 +141,8 @@
       lastSelectedSubject: MODULE_SUBJECTS[0] || "general",
       lastSelectedTopic: null,  // NEW: topic filter
       selectedMode: "subject",  // NEW: current study mode
+      strictExam: false,
+      strictReview: [],
       blockStats: null,
       appStats: loadStats(),
       wrongQuestions: {},
@@ -175,6 +177,7 @@
       mockBars: document.getElementById("mock-bars"),
       mockValues: document.getElementById("mock-values"),
       startMateria: document.getElementById("start-materia"),
+      strictModeToggle: document.getElementById("strict-mode-toggle"),
       customMateria: document.getElementById("custom-materia"),
       startStatus: document.getElementById("start-status"),
       topicFilterArea: document.getElementById("topic-filter-area"),
@@ -351,7 +354,7 @@
         return false;
       }
       const opts = question.opciones;
-      if (!Array.isArray(opts) || opts.length !== 4) {
+      if (!Array.isArray(opts) || opts.length < 2 || opts.length > 4) {
         return false;
       }
       if (opts.some((o) => typeof o !== "string" || !String(o).trim())) {
@@ -361,7 +364,7 @@
         typeof question.correcta !== "number" ||
         !Number.isInteger(question.correcta) ||
         question.correcta < 0 ||
-        question.correcta > 3
+        question.correcta >= opts.length
       ) {
         return false;
       }
@@ -370,14 +373,25 @@
     }
 
     function normalizeQuestion(question) {
+      const opciones = question.opciones.map((opt) => String(opt).trim());
+      let correcta = Number(question.correcta);
+      if (MOD.shuffleOptions && opciones.length > 1) {
+        const correctText = opciones[correcta];
+        for (let i = opciones.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [opciones[i], opciones[j]] = [opciones[j], opciones[i]];
+        }
+        correcta = opciones.indexOf(correctText);
+      }
       return {
         id: String(question.id).trim(),
         materia: String(question.materia).trim(),
         tema: String(question.tema).trim(),
         dificultad: Number(question.dificultad) || 1,
         pregunta: String(question.pregunta).trim(),
-        opciones: question.opciones.map((opt) => String(opt).trim()),
-        correcta: Number(question.correcta),
+        contexto: question.contexto ? String(question.contexto).trim() : "",
+        opciones,
+        correcta,
         explicacion: question.explicacion ? String(question.explicacion).trim() : "",
         tip: question.tip ? String(question.tip).trim() : "",
         type: question.type || null,
@@ -1376,6 +1390,7 @@
       }
 
       state.quizQuestions = questions;
+      state.strictReview = [];
       state.currentIndex = 0;
       state.blockStats = {
         materia: state.lastSelectedSubject,
@@ -1438,7 +1453,14 @@
       updateComboUI();
       const progress = ((state.currentIndex + 1) / state.quizQuestions.length) * 100;
       els.quizProgressFill.style.width = `${progress}%`;
-      els.quizQuestion.textContent = question.pregunta;
+      if (question.contexto) {
+        const ctx = document.createElement("span");
+        ctx.className = "question-context";
+        ctx.textContent = question.contexto;
+        els.quizQuestion.replaceChildren(ctx, document.createTextNode(question.pregunta));
+      } else {
+        els.quizQuestion.textContent = question.pregunta;
+      }
 
       // Store current question reference for report button
       window.STATE_QUESTION = question;
@@ -1473,6 +1495,12 @@
         els.quizTip.style.display = "block";
       } else {
         els.quizTip.style.display = "none";
+      }
+
+      if (state.strictExam) {
+        els.quizTip.style.display = "none";
+        els.learningObjective.style.display = "none";
+        els.questionTypeBadge.style.display = "none";
       }
 
       // Reset feedback sections
@@ -1551,28 +1579,32 @@
         pointsEarned = calculatePoints(question.dificultad, state.appStats.streak);
         state.appStats.totalPoints += pointsEarned;
         state.blockStats.points += pointsEarned;
-        const confettiCount = Math.min(10 + Math.floor(state.appStats.streak / 3) * 4, 38);
-        createConfetti(confettiCount);
-        showXp(pointsEarned);
-        if (STREAK_MILESTONES[state.appStats.streak]) {
-          showStreakMilestone(state.appStats.streak);
+        if (!state.strictExam) {
+          const confettiCount = Math.min(10 + Math.floor(state.appStats.streak / 3) * 4, 38);
+          createConfetti(confettiCount);
+          showXp(pointsEarned);
+          if (STREAK_MILESTONES[state.appStats.streak]) {
+            showStreakMilestone(state.appStats.streak);
+          }
         }
         markQuestionCorrect(question);
-        reactAvatar("correct");
+        if (!state.strictExam) reactAvatar("correct");
       } else {
         state.appStats.streak = 0;
         markWrongTopic(question.tema);
-        els.questionCard.classList.add("shake");
-        setTimeout(() => els.questionCard.classList.remove("shake"), 300);
-        // Streak break visual sting
-        if (prevStreak >= 3) {
-          els.questionCard.classList.add("streak-lost");
-          setTimeout(() => els.questionCard.classList.remove("streak-lost"), 650);
-          showToast(`💔 Racha x${prevStreak} perdida`);
+        if (!state.strictExam) {
+          els.questionCard.classList.add("shake");
+          setTimeout(() => els.questionCard.classList.remove("shake"), 300);
+          // Streak break visual sting
+          if (prevStreak >= 3) {
+            els.questionCard.classList.add("streak-lost");
+            setTimeout(() => els.questionCard.classList.remove("streak-lost"), 650);
+            showToast(`💔 Racha x${prevStreak} perdida`);
+          }
         }
         // Spaced repetition: track wrong answer
         markQuestionWrong(question);
-        reactAvatar("wrong");
+        if (!state.strictExam) reactAvatar("wrong");
       }
 
       state.appStats.totalAnswered += 1;
@@ -1600,6 +1632,24 @@
         tiempo: answerTime,
         puntos: pointsEarned
       });
+
+      if (state.strictExam) {
+        state.strictReview.push({ ...question, selected: selectedIndex });
+        const strictButtons = [...els.quizOptions.querySelectorAll(".option")];
+        strictButtons.forEach((button, index) => {
+          button.disabled = true;
+          if (index === selectedIndex) {
+            button.classList.add("selected");
+          }
+        });
+        els.quizFeedback.className = "feedback";
+        els.feedbackTitle.textContent = "";
+        els.feedbackMessage.textContent = "";
+        els.feedbackExplanation.textContent = "";
+        els.feedbackMeta.textContent = "";
+        els.nextQuestionBtn.disabled = false;
+        return;
+      }
 
       const optionButtons = [...els.quizOptions.querySelectorAll(".option")];
       optionButtons.forEach((button, index) => {
@@ -1780,9 +1830,10 @@
 
     function renderReport(report) {
       const isMixed = report.materia === "mock" || report.materia === "area1" || report.materia === "quick" || report.materia === "review";
-      const label = isMixed
+      const baseLabel = isMixed
         ? (report.materia === "mock" ? "Simulacro de examen" : report.materia === "area1" ? "Examen" : report.materia === "quick" ? "Examen rapido" : "Repaso espaciado")
         : subjectLabel(report.materia);
+      const label = state.strictExam ? "Examen estricto" : baseLabel;
 
       const wrongCount = report.total - report.correct;
       els.reportSummary.innerHTML = `${label}: <span class="num-correct">${report.correct}</span> correctas / <span class="num-wrong">${wrongCount}</span> incorrectas de ${report.total} (<strong>${report.accuracy}%</strong>). Revisa en que tema tardas mas o fallas mas.`;
@@ -1876,6 +1927,45 @@
       }
     }
 
+    function renderStrictReview() {
+      const reportPanel = document.querySelector("#report-screen > .panel");
+      if (!reportPanel) return;
+      let section = document.getElementById("strict-review-section");
+      if (!section) {
+        section = document.createElement("div");
+        section.id = "strict-review-section";
+        section.className = "strict-review-section";
+        const actions = reportPanel.querySelector(".quiz-actions");
+        reportPanel.insertBefore(section, actions);
+      }
+      if (!state.strictExam || state.strictReview.length === 0) {
+        section.style.display = "none";
+        section.innerHTML = "";
+        return;
+      }
+      const correct = state.strictReview.filter((q) => q.selected === q.correcta).length;
+      section.style.display = "";
+      section.innerHTML = `<h3>Revisión del examen</h3>
+        <p class="strict-review-summary">${correct} correctas de ${state.strictReview.length}. Las explicaciones están aquí, no durante el examen.</p>
+        ${state.strictReview.map((q) => {
+          const ok = q.selected === q.correcta;
+          const selectedText = q.opciones[q.selected] ?? "Sin respuesta";
+          return `<details class="strict-review-item ${ok ? "is-correct" : "is-wrong"}">
+            <summary>
+              <span class="strict-review-status">${ok ? "Correcta" : "Incorrecta"}</span>
+              <span class="strict-review-question">${escapeHTML(q.pregunta)}</span>
+            </summary>
+            <div class="strict-review-body">
+              ${q.contexto ? `<p class="strict-review-context">${escapeHTML(q.contexto)}</p>` : ""}
+              <p><strong>Tu respuesta:</strong> ${escapeHTML(selectedText)}</p>
+              <p><strong>Correcta:</strong> ${escapeHTML(q.opciones[q.correcta])}</p>
+              <p>${escapeHTML(q.explicacion || "Sin explicación registrada.")}</p>
+              ${q.tip ? `<p class="strict-review-tip">Tip: ${escapeHTML(q.tip)}</p>` : ""}
+            </div>
+          </details>`;
+        }).join("")}`;
+    }
+
     function finishQuiz() {
       stopTimer();
       stopSimulacroTimer(); // Stop simulacro timer if running
@@ -1897,6 +1987,7 @@
 
       saveStats();
       renderReport(report);
+      renderStrictReview();
       renderHome();
       showScreen("report-screen");
     }
@@ -1995,6 +2086,7 @@
 
     function handleStartSubmit(event) {
       event.preventDefault();
+      state.strictExam = !!(els.strictModeToggle && els.strictModeToggle.checked);
 
       if (state.selectedMode === "mock") {
         // Mock exam doesn't need subject selection
@@ -2169,6 +2261,7 @@
       if (defaultCard) defaultCard.style.borderColor = "var(--accent)";
 
       // NEW: Update review count badge
+      ensureErrorsReviewUI();
       updateReviewCountBadge();
 
       // Load enhanced explanations from NotebookLM
@@ -2188,6 +2281,159 @@
         reviewCard.classList.toggle("review-empty", count === 0);
         reviewCard.classList.toggle("review-has-items", count > 0);
       }
+      const errorsBtn = document.getElementById("errors-review-btn");
+      if (errorsBtn) {
+        errorsBtn.textContent = count > 0 ? `Ver repaso de errores (${count})` : "Ver repaso de errores";
+      }
+    }
+
+    // ====== ERROR REVIEW (shared) ======
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function ensureErrorsReviewUI() {
+      if (document.getElementById("errors-review-btn")) return;
+      const reviewCard = document.querySelector('.mode-card[data-mode="review"]');
+      if (reviewCard && reviewCard.parentElement) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "errors-review-btn";
+        btn.className = "errors-review-btn";
+        btn.textContent = "Ver repaso de errores";
+        btn.addEventListener("click", openErrorsReview);
+        reviewCard.parentElement.insertAdjacentElement("afterend", btn);
+      }
+      const modal = document.createElement("div");
+      modal.id = "errors-modal";
+      modal.className = "errors-modal";
+      modal.hidden = true;
+      modal.innerHTML = `
+        <div class="errors-dialog" role="dialog" aria-modal="true" aria-labelledby="errors-title">
+          <header>
+            <h3 id="errors-title">Repaso de errores</h3>
+            <button type="button" class="errors-close" id="errors-close" aria-label="Cerrar">Cerrar</button>
+          </header>
+          <p class="errors-summary" id="errors-summary"></p>
+          <div class="errors-list" id="errors-list"></div>
+          <footer class="errors-actions">
+            <button type="button" class="btn-primary" id="errors-practice">Practicar pendientes</button>
+            <button type="button" class="errors-anki" id="errors-anki">Exportar a Anki</button>
+            <button type="button" class="errors-clear" id="errors-clear">Vaciar lista</button>
+          </footer>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeErrorsReview();
+      });
+      document.getElementById("errors-close").addEventListener("click", closeErrorsReview);
+      document.getElementById("errors-practice").addEventListener("click", () => {
+        closeErrorsReview();
+        state.selectedMode = "review";
+        startQuiz("review");
+      });
+      document.getElementById("errors-anki").addEventListener("click", downloadAnkiExport);
+      document.getElementById("errors-clear").addEventListener("click", () => {
+        if (!window.confirm("¿Vaciar la lista de errores? Esta acción no se puede deshacer.")) return;
+        state.wrongQuestions = {};
+        saveWrongQuestions();
+        updateReviewCountBadge();
+        renderErrorsReview();
+        showToast("Lista de errores vaciada.");
+      });
+    }
+
+    function buildAnkiExport() {
+      const entries = Object.values(state.wrongQuestions)
+        .map((record) => ({ ...record, question: state.allQuestions.find((q) => q.id === record.id) }))
+        .filter((record) => record.question)
+        .sort((a, b) => (b.lastWrongAt || 0) - (a.lastWrongAt || 0));
+      const lines = [
+        "#separator:tab",
+        "#html:true",
+        "#tags column:3"
+      ];
+      const cleanTag = (value) => String(value).trim().replace(/[^A-Za-z0-9_-]+/g, "_");
+      for (const entry of entries) {
+        const q = entry.question;
+        const context = q.contexto
+          ? `<details><summary>Texto</summary>${escapeHTML(q.contexto).replace(/\n/g, "<br>")}</details><br>`
+          : "";
+        const front = `${context}${escapeHTML(q.pregunta)}<br><br>${q.opciones
+          .map((opt, idx) => `${String.fromCharCode(65 + idx)}. ${escapeHTML(opt)}`)
+          .join("<br>")}`;
+        const back = `<b>Correcta:</b> ${escapeHTML(q.opciones[q.correcta])}<br><br>${escapeHTML(q.explicacion || "")}${q.tip ? `<br><br><i>Tip: ${escapeHTML(q.tip)}</i>` : ""}`;
+        const tags = [MODID, q.materia, q.tema].map(cleanTag).join(" ");
+        lines.push(`${front}\t${back}\t${tags}`);
+      }
+      return lines.join("\n");
+    }
+
+    function downloadAnkiExport() {
+      const text = buildAnkiExport();
+      if (!text) return;
+      const blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "egal-errores-anki.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Exportado para Anki.");
+    }
+
+    function openErrorsReview() {
+      renderErrorsReview();
+      const modal = document.getElementById("errors-modal");
+      if (modal) modal.hidden = false;
+    }
+
+    function closeErrorsReview() {
+      const modal = document.getElementById("errors-modal");
+      if (modal) modal.hidden = true;
+    }
+
+    function renderErrorsReview() {
+      const list = document.getElementById("errors-list");
+      const summary = document.getElementById("errors-summary");
+      const practice = document.getElementById("errors-practice");
+      const clear = document.getElementById("errors-clear");
+      const anki = document.getElementById("errors-anki");
+      if (!list || !summary) return;
+      const entries = Object.values(state.wrongQuestions)
+        .map((record) => ({ ...record, question: state.allQuestions.find((q) => q.id === record.id) }))
+        .filter((record) => record.question)
+        .sort((a, b) => (b.lastWrongAt || 0) - (a.lastWrongAt || 0) || b.wrongCount - a.wrongCount);
+      if (practice) practice.disabled = entries.length === 0;
+      if (clear) clear.disabled = entries.length === 0;
+      if (anki) anki.disabled = entries.length === 0;
+      if (entries.length === 0) {
+        summary.textContent = "Sin errores pendientes. Responde un bloque para empezar a llenar esta lista.";
+        list.innerHTML = "";
+        return;
+      }
+      const areas = [...new Set(entries.map((entry) => subjectLabel(entry.question.materia)))];
+      summary.textContent = `${entries.length} pregunta${entries.length === 1 ? "" : "s"} pendiente${entries.length === 1 ? "" : "s"} en ${areas.length} área${areas.length === 1 ? "" : "s"}. Ordenadas por fallo más reciente.`;
+      list.innerHTML = entries.map((entry) => {
+        const q = entry.question;
+        const correct = q.opciones[q.correcta];
+        return `<details class="error-item">
+          <summary>
+            <span class="error-area">${escapeHTML(subjectLabel(q.materia))}</span>
+            <span class="error-question">${escapeHTML(q.pregunta)}</span>
+            <span class="error-count">${entry.wrongCount} fallo${entry.wrongCount === 1 ? "" : "s"}</span>
+          </summary>
+          <div class="error-body">
+            <p><strong>Respuesta correcta:</strong> ${escapeHTML(correct)}</p>
+            <p>${escapeHTML(q.explicacion || "Sin explicación registrada.")}</p>
+            ${q.tip ? `<p class="error-tip">Tip: ${escapeHTML(q.tip)}</p>` : ""}
+          </div>
+        </details>`;
+      }).join("");
     }
 
     // ====== ENHANCED EXPLANATIONS (NotebookLM) ======
