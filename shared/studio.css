@@ -772,6 +772,7 @@ a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 }
 .anden .n { font-size: var(--text-3xl); line-height: 1; }
 .anden .btn { min-height: 40px; padding: var(--space-2) var(--space-5); }
+.rutas .n { font-size: var(--text-xl); }
 .anden a:hover { background: var(--panel); }
 .anden a:hover .btn { background: var(--l5); border-color: var(--l5); color: var(--l5-ink); }
 

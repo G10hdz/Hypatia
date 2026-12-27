@@ -98,6 +98,15 @@
       </div>
     </section>
 
+    <section id="rutas" aria-labelledby="rutas-h">
+      <div class="red-h">
+        <h2 id="rutas-h">Rutas de certificación</h2>
+        <p id="rutas-nota">Cursos y exámenes en el orden sugerido, con su precio.</p>
+      </div>
+      <ol class="anden rutas" id="rutas-lista"></ol>
+      <noscript><p>La lista necesita JavaScript.</p></noscript>
+    </section>
+
     <section id="biblioteca" class="panel spaced"></section>
   </main>
 
@@ -124,6 +133,7 @@
 <script src="shared/resources.js"></script>
 <script src="shared/challenge.js"></script>
 <script src="Labs/tracks.js"></script>
+<script src="Labs/rutas.js"></script>
 <script src="Labs/books.js"></script>
 <script src="Labs/bank.js"></script>
 <script src="Labs/knowledge-map.js"></script>
@@ -238,6 +248,41 @@ StudioChallenge.mount(desafioBox, {
 }).then(() => { document.getElementById("desafio").hidden = desafioBox.hidden; });
 
 StudioLines.mount(document.getElementById("lineas"), { tracks: LABS_TRACKS, root: "Labs/" });
+
+/* Rutas de certificacion: cada fila abre la pagina oficial. */
+(function rutas() {
+  const route = CERT_ROUTES[0];
+  const [y, m, d] = route.checked.split("-").map(Number);
+  const when = new Date(y, m - 1, d).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("rutas-h").textContent = route.title;
+  document.getElementById("rutas-nota").textContent =
+    `${route.note} Precios de lista en USD, revisados el ${when}.`;
+  const ol = document.getElementById("rutas-lista");
+  for (const s of route.steps) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = s.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    const t = document.createElement("span");
+    t.className = "t";
+    t.textContent = s.title;
+    for (const line of [`${s.by} · ${s.kind}${s.hours ? ` · ${s.hours} h` : ""}`, s.why]) {
+      const sm = document.createElement("small");
+      sm.textContent = line;
+      t.appendChild(sm);
+    }
+    const num = document.createElement("span");
+    num.className = "n";
+    num.textContent = s.price ? `$${s.price}` : "Gratis";
+    const go = document.createElement("span");
+    go.className = "btn primary";
+    go.textContent = "Abrir";
+    a.append(box(s.kind === "examen" ? "gestion" : "ia", "l4", "56px"), t, num, go);
+    li.appendChild(a);
+    ol.appendChild(li);
+  }
+})();
 
 /* Terminales de practica con su pictograma. */
 for (const a of document.querySelectorAll(".terminal[data-picto]")) {
