@@ -119,6 +119,7 @@ const FILES = {
   resources: ["shared/resources.js", ["StudioResources"]],
   map: ["shared/map.js", ["StudioMap"]],
   tracks: ["Labs/tracks.js", ["LABS_TRACKS", "LEGACY_MODULES", "SOURCE_COLLECTIONS"]],
+  rutas: ["Labs/rutas.js", ["CERT_ROUTES"]],
   knowledge: ["Labs/knowledge-map.js", ["KNOWLEDGE_MAP"]],
   challenge: ["shared/challenge.js", ["StudioChallenge"]],
   books: ["Labs/books.js", ["BOOKS", "AMAZON_TAG", "amazonUrl"]],
@@ -863,6 +864,21 @@ t("red: cada track es una linea con numero y color unicos, y cada estacion tiene
     for (const l of tr.lessons) assert.ok(PICTOS[`${tr.id}/${l.slug}`], `${l.slug}: sin pictograma`);
   }
   for (const t of KNOWLEDGE_MAP.topics) assert.ok(PICTOS[t.id], `${t.id}: tema sin pictograma`);
+});
+
+t("rutas: cada paso tiene enlace https, precio y tipo; lo gratis va antes que los examenes", () => {
+  const { CERT_ROUTES } = ctx(["rutas"], makeStorage()).sandbox;
+  assert.ok(CERT_ROUTES.length);
+  for (const r of CERT_ROUTES) {
+    assert.match(r.checked, /^\d{4}-\d{2}-\d{2}$/, `${r.id}: fecha de revision`);
+    for (const s of r.steps) {
+      assert.equal(new URL(s.url).protocol, "https:", s.title);
+      assert.ok(Number.isFinite(s.price) && s.price >= 0, `${s.title}: precio`);
+      assert.ok(["curso", "examen"].includes(s.kind) && s.by && s.why, `${s.title}: datos`);
+    }
+    const paid = r.steps.findIndex(s => s.price > 0);
+    assert.ok(paid < 0 || r.steps.slice(paid).every(s => s.price > 0), `${r.id}: orden`);
+  }
 });
 
 t("por pasar hoy: cuenta nuevas, vencidas y en aprendizaje; no las futuras", () => {
